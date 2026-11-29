@@ -26,6 +26,7 @@ html{scroll-padding-top:calc(84px + env(safe-area-inset-top,0px))}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:var(--navy);color:var(--ink);font:400 16px/1.65 var(--sans)}
 a{color:inherit}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.route-heading-focused:focus-visible{outline:none}
 [hidden]{display:none!important}
 .skip{position:fixed;left:16px;top:calc(8px + env(safe-area-inset-top,0px));z-index:100;transform:translateY(-160%);padding:10px 14px;border-radius:6px;background:#fff;color:var(--navy);font-weight:500;text-decoration:none}.skip:focus{transform:none}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
@@ -136,13 +137,13 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .team-layout{max-width:1440px;padding:48px 28px 72px}
 .board-panel{max-width:1040px;margin:0 auto}
 .analysts-panel{margin-top:40px}
-.analysts-panel .sub2{margin:0;font-size:1.5rem;letter-spacing:.12em;color:var(--ink)}
+.analysts-panel .sub2{margin:0;font-size:1.375rem;letter-spacing:.12em;color:var(--ink)}
 .members-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:28px;grid-auto-rows:1fr}
 .members-grid .member{min-width:0}
 .members-grid .info{padding:18px 16px 22px}
-.members-grid h3{font-size:1.125rem;line-height:1.3;min-height:2.6em;overflow-wrap:break-word}
-.members-grid .role{min-height:0;margin:8px 0 12px;font-size:.9rem}
-.members-grid .meta,.members-grid .bio{font-size:1rem;line-height:1.55}
+.members-grid h3{font-size:1.0625rem;line-height:1.3;min-height:2.6em;overflow-wrap:break-word}
+.members-grid .role{min-height:0;margin:8px 0 12px;font-size:.875rem}
+.members-grid .meta,.members-grid .bio{font-size:.9375rem;line-height:1.55}
 .members-grid .meta{min-height:3.1em}
 .members-grid .bio{margin-top:12px}
 @media (max-width:1199px){.members-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}}
@@ -228,7 +229,7 @@ dialog button.btn.ghost{background:transparent;color:var(--ink);border-color:var
 </nav></header>
 <main id="main" tabindex="-1">
 <section class="page" data-page="home" aria-labelledby="home-title" tabindex="-1">
-  <div class="hero"><div class="ttl" id="ttl"><h1 id="home-title">Foundry</h1><div class="rule" aria-hidden="true"><i></i><u>&#9733;</u><i></i></div><p class="sub">Private Markets Group</p></div><div class="cue" aria-hidden="true">Scroll</div></div>
+  <div class="hero"><div class="ttl" id="ttl"><h1 id="home-title" tabindex="-1">Foundry</h1><div class="rule" aria-hidden="true"><i></i><u>&#9733;</u><i></i></div><p class="sub">Private Markets Group</p></div><div class="cue" aria-hidden="true">Scroll</div></div>
   <div class="about wrap" id="about">
     <div class="glass reveal"><p class="eyebrow">About Foundry</p><h2 class="stmt" id="about-title" tabindex="-1">Where students learn to invest in private markets.</h2><p class="lead">Foundry Private Markets Group is an SMU student organization for students interested in understanding private-market investing and pursuing careers in private equity, venture capital, private credit, and other alternative investments.</p><p class="lead">We give members practical exposure to how private investments are sourced, analyzed, structured, and presented, through education, case studies, investment analysis, and interaction with industry professionals.</p></div>
     <div class="glass reveal"><p class="eyebrow">What we study</p><div class="areas"><div class="area"><i>01</i><div><h3>Private equity</h3><p>How funds buy, improve and sell companies.</p></div></div><div class="area"><i>02</i><div><h3>Search funds</h3><p>How an entrepreneur raises capital to acquire and run one small business.</p></div></div><div class="area"><i>03</i><div><h3>Venture capital</h3><p>How investors evaluate startups and price early rounds.</p></div></div><div class="area"><i>04</i><div><h3>Private credit</h3><p>How non-bank lenders structure loans directly to companies.</p></div></div></div></div>
@@ -257,7 +258,7 @@ dialog button.btn.ghost{background:transparent;color:var(--ink);border-color:var
         <h3>Richard Agyeman-Yeboah</h3>
         <div class="role">Analyst</div>
         <div class="meta">Accounting, Specialization in AI</div>
-        <p class="bio">SMU First-Year Senator, SMU Men’s Club Soccer, SMU Athletics Marketing &amp; Fan Experience Intern</p>
+        <template data-fpmg-removed-draft-slot></template>
         <p class="bio">Ivy Educational and Charitable Foundation Scholarship, SMU Aspire Scholarship, Mustang Award Scholarship</p>
       </div>
     </article>
@@ -398,6 +399,7 @@ var d=document.documentElement,rm=window.matchMedia?matchMedia('(prefers-reduced
 var pages=[].slice.call(document.querySelectorAll('.page')),ln=[].slice.call(document.querySelectorAll('.links a')),cur='home',firstRoute=true;
 var routeTitles={home:'Foundry Private Markets Group',about:'About — Foundry Private Markets Group',team:'Team — Foundry Private Markets Group',events:'Events — Foundry Private Markets Group',join:'Apply — Foundry Private Markets Group',thanks:'Registration — Foundry Private Markets Group'};
 function setNav(on){ln.forEach(function(a){var active=a.dataset.r===on;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+function clearRouteHeadingFocus(event){event.currentTarget.classList.remove('route-heading-focused')}
 function route(){
   var r=(location.hash||'#/').replace(/^#\/?/,'')||'home';
   var pg=r==='about'?'home':r;
@@ -405,12 +407,20 @@ function route(){
   var activePage=null;pages.forEach(function(p){var active=p.dataset.page===pg;p.classList.toggle('active',active);p.setAttribute('aria-hidden',active?'false':'true');if(active)activePage=p});
   document.body.dataset.route=cur=pg;document.title=routeTitles[r]||routeTitles[pg]||routeTitles.home;setNav(r==='about'?'about':pg);
   var focusTarget=r==='about'?document.getElementById('about-title'):(activePage&&activePage.querySelector('h1'));
-  if(!firstRoute&&focusTarget&&focusTarget.focus){try{focusTarget.focus({preventScroll:true})}catch(x){focusTarget.focus()}}firstRoute=false;
+  if(!firstRoute&&focusTarget){
+    focusTarget.classList.add('route-heading-focused');
+    focusTarget.addEventListener('blur',clearRouteHeadingFocus,{once:true});
+    try{focusTarget.focus({preventScroll:true})}catch(x){focusTarget.focus()}
+  }
+  firstRoute=false;
   if(r==='about'){requestAnimationFrame(function(){var a=document.getElementById('about');if(a)scrollTo({top:a.getBoundingClientRect().top+scrollY-84,behavior:rm?'auto':'smooth'});else scrollTo(0,0)})}else scrollTo(0,0);
   fx();
 }
 addEventListener('hashchange',route);
-var skipLink=document.querySelector('.skip');if(skipLink)skipLink.addEventListener('click',function(e){var target=document.querySelector('.page.active h1')||document.querySelector('.page.active [tabindex="-1"]')||document.getElementById('main');if(target){e.preventDefault();target.focus()}});
+var skipLink=document.querySelector('.skip');if(skipLink)skipLink.addEventListener('click',function(e){
+  var target=document.querySelector('.page.active h1')||document.querySelector('.page.active [tabindex="-1"]')||document.getElementById('main');
+  if(target){e.preventDefault();target.classList.remove('route-heading-focused');target.focus()}
+});
 
 if('IntersectionObserver' in window){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1});
